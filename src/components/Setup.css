@@ -1,0 +1,205 @@
+.setup-container {
+  max-width: 640px;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 2rem;
+}
+
+.resume-banner {
+  background-color: var(--accent-light);
+  color: var(--accent);
+  padding: 0.75rem 1.5rem;
+  border-radius: var(--radius-sm);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 0.875rem;
+  font-weight: 500;
+  animation: slideDownFadeIn 0.3s ease;
+}
+
+.resume-actions {
+  display: flex;
+  gap: 0.75rem;
+}
+
+.resume-btn, .start-fresh-btn {
+  font-size: 0.875rem;
+  padding: 0.25rem 0.75rem;
+  border-radius: var(--radius-sm);
+  font-weight: 500;
+}
+
+.resume-btn {
+  background-color: var(--accent);
+  color: white;
+}
+
+.resume-btn:hover {
+  background-color: var(--accent-hover);
+}
+
+.start-fresh-btn {
+  color: var(--accent);
+  border: 1px solid var(--accent);
+}
+
+.start-fresh-btn:hover {
+  background-color: rgba(108, 99, 255, 0.1);
+}
+
+.setup-subtitle {
+  color: var(--text-secondary);
+  text-align: center;
+  margin-top: -1.5rem;
+  margin-bottom: 2rem;
+}
+
+.form-group {
+  display: flex;
+  flex-direction: column;
+}
+
+/* Stepper styling */
+.people-section {
+  background-color: var(--bg-card);
+  padding: 1.5rem;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--border);
+  box-shadow: var(--shadow-sm);
+}
+
+.stepper-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 1.5rem;
+  padding-bottom: 1rem;
+  border-bottom: 1px solid var(--border);
+}
+
+.stepper-header .label-text {
+  margin-bottom: 0;
+  font-size: 1.125rem;
+  color: var(--text-primary);
+}
+
+.stepper-control {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  background-color: var(--bg-primary);
+  border-radius: var(--radius-xl);
+  padding: 0.25rem;
+  border: 1px solid var(--border);
+}
+
+.stepper-btn {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background-color: white;
+  color: var(--text-primary);
+  font-size: 1.25rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: var(--shadow-sm);
+}
+
+.stepper-btn:hover:not(.disabled) {
+  background-color: var(--accent-soft);
+  color: var(--accent);
+  transform: scale(1.05);
+}
+
+.stepper-btn:active:not(.disabled) {
+  transform: scale(0.95);
+}
+
+.stepper-btn.disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+  box-shadow: none;
+  background-color: transparent;
+}
+
+.stepper-value {
+  font-weight: 600;
+  font-size: 1.125rem;
+  min-width: 2ch;
+  text-align: center;
+}
+
+/* Dynamic Names Grid */
+.names-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+  gap: 1rem;
+}
+
+.name-input-wrapper {
+  animation: slideDownFadeIn 0.2s ease forwards;
+}
+
+/* Extras Card */
+.extras-card {
+  background-color: var(--bg-primary);
+  padding: 1.5rem;
+  border-radius: var(--radius-md);
+  border: 1px dashed var(--border);
+}
+
+.extras-title {
+  margin-bottom: 0.25rem;
+}
+
+.extras-desc {
+  font-size: 0.875rem;
+  color: var(--text-secondary);
+  margin-bottom: 1.5rem;
+}
+
+.extras-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 1rem;
+}
+
+/* Actions */
+.action-row {
+  margin-top: 1rem;
+  display: flex;
+  justify-content: flex-end;
+}
+
+.next-btn {
+  max-width: 250px;
+}
+
+@media (max-width: 600px) {
+  .extras-grid {
+    grid-template-columns: 1fr;
+  }
+  
+  .next-btn {
+    max-width: 100%;
+  }
+  
+  .names-grid {
+    grid-template-columns: 1fr;
+  }
+  
+  .resume-banner {
+    flex-direction: column;
+    gap: 1rem;
+    align-items: stretch;
+    text-align: center;
+  }
+  
+  .resume-actions {
+    display: flex;
+    flex-direction: column;
+  }
+}

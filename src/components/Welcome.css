@@ -1,0 +1,227 @@
+.welcome-container {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  background-color: var(--bg-primary);
+  padding: 24px;
+  text-align: center;
+  animation: slideInUpFade 0.4s ease forwards;
+}
+
+.welcome-content {
+  max-width: 480px;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+/* Logo Image */
+.welcome-logo-wrapper {
+  margin-bottom: 1.5rem;
+  width: 140px;
+  height: 140px;
+  border-radius: var(--radius-xl);
+  overflow: hidden;
+  border: none;
+  box-shadow: 0 8px 30px rgba(0, 0, 0, 0.15);
+  background-color: white;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.welcome-logo-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* Typography */
+.welcome-title {
+  font-size: 2.5rem; /* 40px */
+  font-weight: 700;
+  color: var(--text-primary);
+  margin-bottom: 0.5rem;
+}
+
+.welcome-tagline {
+  font-size: 1.125rem; /* 18px */
+  color: var(--text-secondary);
+  margin-bottom: 3rem;
+}
+
+/* Feature Pills */
+.feature-pills {
+  display: flex;
+  justify-content: center;
+  gap: 1rem;
+  margin-bottom: 3rem;
+  flex-wrap: wrap;
+}
+
+.feature-pill {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  background-color: var(--accent-soft);
+  padding: 0.5rem 1rem;
+  border-radius: var(--radius-xl);
+  opacity: 0;
+  animation: staggerFadeIn 0.4s ease forwards;
+}
+
+.feature-pill:nth-child(1) { animation-delay: 200ms; }
+.feature-pill:nth-child(2) { animation-delay: 280ms; }
+.feature-pill:nth-child(3) { animation-delay: 360ms; }
+
+.feature-icon {
+  font-size: 1rem;
+}
+
+.feature-label {
+  font-size: 0.875rem;
+  color: var(--text-secondary);
+  font-weight: 500;
+}
+
+/* Resume Banner */
+.welcome-resume-banner {
+  background-color: var(--accent-soft);
+  border-left: 4px solid var(--accent);
+  padding: 1rem;
+  border-radius: var(--radius-sm);
+  margin-bottom: 2rem;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  animation: slideDownFadeIn 0.3s ease;
+}
+
+.welcome-resume-text {
+  font-size: 0.9375rem;
+  color: var(--text-primary);
+  font-weight: 500;
+}
+
+.welcome-resume-title {
+  color: var(--text-secondary);
+  font-weight: 400;
+  font-size: 0.875rem;
+  margin-top: 0.25rem;
+}
+
+.welcome-resume-actions {
+  display: flex;
+  gap: 0.75rem;
+  justify-content: center;
+}
+
+.welcome-resume-actions button {
+  padding: 0.375rem 1rem;
+  font-size: 0.875rem;
+  border-radius: var(--radius-sm);
+  font-weight: 500;
+}
+
+.welcome-resume-btn {
+  background-color: var(--accent);
+  color: white;
+}
+
+.welcome-resume-btn:hover {
+  background-color: var(--accent-hover);
+}
+
+.welcome-start-fresh-btn {
+  color: var(--accent);
+  border: 1px solid var(--accent);
+}
+
+.welcome-start-fresh-btn:hover {
+  background-color: rgba(108, 99, 255, 0.1);
+}
+
+/* CTA */
+.welcome-cta-container {
+  width: 100%;
+  max-width: 320px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.75rem;
+  opacity: 0;
+  animation: fadeIn 0.4s ease forwards;
+  animation-delay: 600ms;
+}
+
+.welcome-cta-btn {
+  font-size: 1.125rem;
+  padding: 1rem 2rem;
+}
+
+.welcome-cta-hint {
+  font-size: 0.75rem;
+  color: var(--text-muted);
+}
+
+/* Footer */
+.welcome-footer {
+  position: absolute;
+  bottom: 24px;
+  font-size: 0.75rem;
+  color: var(--text-muted);
+}
+
+/* Animations */
+@keyframes slideInUpFade {
+  from {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes staggerFadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .welcome-container, .feature-pill, .welcome-cta-container {
+    animation: none !important;
+    opacity: 1 !important;
+  }
+}
+
+@media (min-width: 600px) {
+  .welcome-container {
+    padding: 48px;
+  }
+  .welcome-resume-banner {
+    flex-direction: row;
+    justify-content: space-between;
+    align-items: center;
+    text-align: left;
+  }
+  .welcome-resume-actions {
+    justify-content: flex-end;
+  }
+}

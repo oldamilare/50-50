@@ -1,0 +1,113 @@
+.step-indicator-container {
+  padding: 2rem 0;
+  display: flex;
+  justify-content: center;
+  width: 100%;
+}
+
+.step-indicator {
+  display: flex;
+  align-items: center;
+  max-width: 500px;
+  width: 100%;
+  justify-content: space-between;
+  position: relative;
+}
+
+.step-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.75rem;
+  z-index: 2;
+  transition: all 0.3s ease;
+}
+
+.step-item.clickable {
+  cursor: pointer;
+}
+
+.step-item.clickable:hover .step-circle {
+  transform: scale(1.1);
+  box-shadow: var(--shadow-sm);
+}
+
+.step-circle {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.875rem;
+  font-weight: 600;
+  transition: all 0.3s ease;
+}
+
+.step-label {
+  font-size: 0.875rem;
+  transition: all 0.3s ease;
+}
+
+/* Completed State */
+.step-item.completed .step-circle {
+  background-color: var(--success);
+  color: white;
+  border: 2px solid var(--success);
+}
+
+.step-item.completed .step-label {
+  color: var(--text-primary);
+  font-weight: 500;
+}
+
+/* Active State */
+.step-item.active .step-circle {
+  background-color: var(--accent);
+  color: white;
+  border: 2px solid var(--accent);
+  box-shadow: 0 0 0 4px var(--accent-soft);
+}
+
+.step-item.active .step-label {
+  color: var(--text-primary);
+  font-weight: 600;
+}
+
+/* Upcoming State */
+.step-item.upcoming .step-circle {
+  background-color: var(--bg-primary);
+  color: var(--text-muted);
+  border: 2px solid var(--border);
+}
+
+.step-item.upcoming .step-label {
+  color: var(--text-muted);
+  font-weight: 400;
+}
+
+/* Connecting Lines */
+.step-line {
+  flex: 1;
+  height: 2px;
+  background-color: var(--border);
+  margin: 0 1rem;
+  transform: translateY(-14px); /* Align with centers of circles (32px/2 + padding) */
+  position: relative;
+  transition: background-color 0.3s ease;
+}
+
+.step-line.filled {
+  background-color: var(--success);
+}
+
+/* Responsive */
+@media (max-width: 600px) {
+  .step-label {
+    font-size: 0.75rem;
+  }
+  
+  .step-line {
+    margin: 0 0.5rem;
+  }
+}
