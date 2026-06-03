@@ -5,7 +5,7 @@
   border: 1px solid var(--border);
   box-shadow: var(--shadow-md);
   position: sticky;
-  top: 100px; /* Offset for the sticky header */
+  top: 100px;
 }
 
 .summary-title {

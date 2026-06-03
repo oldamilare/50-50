@@ -43,7 +43,7 @@
 }
 
 .breakdown-capture-area.capturing .page-title {
-  display: none; /* Hide standard title in favor of capture header */
+  display: none;
 }
 
 .breakdown-cards {
@@ -190,7 +190,6 @@
   color: var(--accent);
 }
 
-/* Grand Total */
 .grand-total-card {
   display: flex;
   justify-content: space-between;
@@ -213,7 +212,6 @@
   font-weight: 700;
 }
 
-/* Actions */
 .breakdown-actions {
   display: flex;
   flex-direction: column;
@@ -221,7 +219,6 @@
   margin-top: 1rem;
 }
 
-/* Share Button & Dropdown */
 .share-summary-wrapper {
   position: relative;
   width: 100%;
@@ -303,8 +300,17 @@
   color: var(--accent);
 }
 
-.share-option span {
-  font-size: 1.25rem;
+.share-option svg {
+  color: var(--text-secondary);
+  transition: color 0.2s ease;
+}
+
+.share-option:hover svg {
+  color: var(--accent);
+}
+
+.share-icon-svg {
+  margin-right: 8px;
 }
 
 .start-over-btn {
@@ -318,7 +324,6 @@
   color: var(--danger);
 }
 
-/* Bottom Sheet */
 .bottom-sheet {
   position: fixed;
   bottom: 0;
@@ -368,7 +373,6 @@
   font-size: 1.125rem;
 }
 
-/* Visibility Utilities */
 .mobile-only {
   display: none !important;
 }
@@ -377,14 +381,17 @@
   .breakdown-actions {
     flex-direction: row-reverse;
     justify-content: space-between;
+    align-items: center;
+    gap: 12px;
   }
-  
   .share-summary-wrapper {
-    max-width: 250px;
+    max-width: 200px;
   }
-
+  .back-edit-btn {
+    max-width: 180px;
+  }
   .start-over-btn {
-    max-width: 250px;
+    max-width: 180px;
   }
 }
 

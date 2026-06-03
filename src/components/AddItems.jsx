@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import SummaryPanel from './SummaryPanel';
-import { CURRENCY, formatNGN } from '../utils/calculations';
+import { CURRENCY, formatNGN, sanitizeInput } from '../utils/calculations';
 import './AddItems.css';
 
 const AddItems = ({ 
@@ -18,8 +18,6 @@ const AddItems = ({
   const [itemPrice, setItemPrice] = useState('');
   const [splitEqually, setSplitEqually] = useState(false);
   const [selectedPeople, setSelectedPeople] = useState([]);
-  
-  // For animation out
   const [deletingId, setDeletingId] = useState(null);
   const [editingItemId, setEditingItemId] = useState(null);
 
@@ -29,7 +27,6 @@ const AddItems = ({
       setSelectedPeople([person]);
       return;
     }
-    
     if (selectedPeople.includes(person)) {
       setSelectedPeople(selectedPeople.filter(p => p !== person));
     } else {
@@ -50,11 +47,12 @@ const AddItems = ({
   const handleAddItem = (e) => {
     e.preventDefault();
     if (!itemName.trim() || !itemPrice || selectedPeople.length === 0) return;
+    const finalPrice = Math.min(parseFloat(itemPrice), 9999999);
 
     if (editingItemId) {
       setItems(items.map(item => 
         item.id === editingItemId 
-          ? { ...item, name: itemName.trim(), price: parseFloat(itemPrice), assignedTo: [...selectedPeople] }
+          ? { ...item, name: itemName.trim(), price: finalPrice, assignedTo: [...selectedPeople] }
           : item
       ));
       setEditingItemId(null);
@@ -62,13 +60,11 @@ const AddItems = ({
       const newItem = {
         id: Date.now().toString(),
         name: itemName.trim(),
-        price: parseFloat(itemPrice),
+        price: finalPrice,
         assignedTo: [...selectedPeople]
       };
       setItems([...items, newItem]);
     }
-    
-    // Reset form
     setItemName('');
     setItemPrice('');
     setSplitEqually(false);
@@ -81,14 +77,19 @@ const AddItems = ({
     setSelectedPeople([...item.assignedTo]);
     setSplitEqually(item.assignedTo.length === people.length);
     setEditingItemId(item.id);
-    
-    // Smooth scroll up to form
     window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
+  const handleCancelEdit = () => {
+    setItemName('');
+    setItemPrice('');
+    setSplitEqually(false);
+    setSelectedPeople([]);
+    setEditingItemId(null);
   };
 
   const handleDeleteItem = (id) => {
     setDeletingId(id);
-    // Wait for animation to finish before actually removing
     setTimeout(() => {
       setItems(items.filter(item => item.id !== id));
       setDeletingId(null);
@@ -98,7 +99,8 @@ const AddItems = ({
   const formatPriceInput = (e) => {
     const val = parseFloat(e.target.value);
     if (!isNaN(val)) {
-      setItemPrice(val.toFixed(2));
+      const capped = Math.min(val, 9999999);
+      setItemPrice(capped.toFixed(2));
     }
   };
 
@@ -113,7 +115,6 @@ const AddItems = ({
 
       <div className="add-items-layout">
         <div className="items-main-col">
-          
           <form className="item-entry-form" onSubmit={handleAddItem}>
             <div className="input-row">
               <div className="form-group name-col">
@@ -121,7 +122,7 @@ const AddItems = ({
                 <input 
                   type="text" 
                   value={itemName}
-                  onChange={(e) => setItemName(e.target.value)}
+                  onChange={(e) => setItemName(sanitizeInput(e.target.value).slice(0, 60))}
                   placeholder="e.g. Jollof Rice"
                   autoComplete="off"
                 />
@@ -136,7 +137,14 @@ const AddItems = ({
                     min="0" 
                     step="0.01"
                     value={itemPrice}
-                    onChange={(e) => setItemPrice(e.target.value)}
+                    onChange={(e) => {
+                      const val = parseFloat(e.target.value);
+                      if (val > 9999999) {
+                        setItemPrice('9999999');
+                      } else {
+                        setItemPrice(e.target.value);
+                      }
+                    }}
                     onFocus={(e) => e.target.select()}
                     onBlur={formatPriceInput}
                     placeholder="0.00"
@@ -180,13 +188,24 @@ const AddItems = ({
               </div>
             </div>
 
-            <button 
-              type="submit" 
-              className="btn-primary add-item-btn"
-              disabled={!itemName.trim() || !itemPrice || selectedPeople.length === 0}
-            >
-              {editingItemId ? 'Update Item' : 'Add Item'}
-            </button>
+            <div className="form-action-row">
+              <button 
+                type="submit" 
+                className="btn-primary add-item-btn"
+                disabled={!itemName.trim() || !itemPrice || selectedPeople.length === 0}
+              >
+                {editingItemId ? 'Update Item' : 'Add Item'}
+              </button>
+              {editingItemId && (
+                <button
+                  type="button"
+                  className="btn-outline cancel-edit-btn"
+                  onClick={handleCancelEdit}
+                >
+                  Cancel
+                </button>
+              )}
+            </div>
           </form>
 
           <div className="items-list-container">
@@ -262,7 +281,6 @@ const AddItems = ({
               Next: See Breakdown
             </button>
           </div>
-
         </div>
 
         <div className="summary-col desktop-only">

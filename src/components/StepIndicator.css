@@ -49,7 +49,6 @@
   transition: all 0.3s ease;
 }
 
-/* Completed State */
 .step-item.completed .step-circle {
   background-color: var(--success);
   color: white;
@@ -61,7 +60,6 @@
   font-weight: 500;
 }
 
-/* Active State */
 .step-item.active .step-circle {
   background-color: var(--accent);
   color: white;
@@ -74,7 +72,6 @@
   font-weight: 600;
 }
 
-/* Upcoming State */
 .step-item.upcoming .step-circle {
   background-color: var(--bg-primary);
   color: var(--text-muted);
@@ -86,13 +83,12 @@
   font-weight: 400;
 }
 
-/* Connecting Lines */
 .step-line {
   flex: 1;
   height: 2px;
   background-color: var(--border);
   margin: 0 1rem;
-  transform: translateY(-14px); /* Align with centers of circles (32px/2 + padding) */
+  transform: translateY(-14px);
   position: relative;
   transition: background-color 0.3s ease;
 }
@@ -101,12 +97,10 @@
   background-color: var(--success);
 }
 
-/* Responsive */
 @media (max-width: 600px) {
   .step-label {
     font-size: 0.75rem;
   }
-  
   .step-line {
     margin: 0 0.5rem;
   }
