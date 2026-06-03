@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { sanitizeInput } from '../utils/calculations';
 import './Setup.css';
 
 const Setup = ({
@@ -15,22 +16,15 @@ const Setup = ({
   onNext
 }) => {
   const numPeople = people.length;
-  const [showResumeBanner, setShowResumeBanner] = useState(false);
 
-  // Check if we have resumed data to show the banner
-  useEffect(() => {
-    // Only show if there's actual data (items added or bill title changed)
-    const savedItems = localStorage.getItem('ff_items');
-    const savedTitle = localStorage.getItem('ff_billTitle');
-    
-    if ((savedItems && JSON.parse(savedItems).length > 0) || savedTitle) {
-      setShowResumeBanner(true);
-    }
-  }, []);
+  const isDuplicate = (name, index) => {
+    if (!name.trim()) return false;
+    return people.some((p, idx) => idx !== index && p.trim().toLowerCase() === name.trim().toLowerCase());
+  };
 
-  const handleStartFresh = () => {
-    localStorage.clear();
-    window.location.reload();
+  const hasDuplicates = (arr) => {
+    const trimmedLower = arr.map(name => name.trim().toLowerCase());
+    return new Set(trimmedLower).size !== trimmedLower.length;
   };
 
   const handleIncrement = () => {
@@ -47,8 +41,8 @@ const Setup = ({
 
   const handleNameChange = (index, newName) => {
     const updatedPeople = [...people];
-    // Auto-capitalize first letter
-    const capitalized = newName.charAt(0).toUpperCase() + newName.slice(1);
+    const sanitized = sanitizeInput(newName).slice(0, 30);
+    const capitalized = sanitized.charAt(0).toUpperCase() + sanitized.slice(1);
     updatedPeople[index] = capitalized;
     setPeople(updatedPeople);
   };
@@ -61,16 +55,6 @@ const Setup = ({
 
   return (
     <div className="step-container setup-container">
-      {showResumeBanner && (
-        <div className="resume-banner">
-          <span>Resume previous session?</span>
-          <div className="resume-actions">
-            <button className="resume-btn" onClick={() => setShowResumeBanner(false)}>Resume</button>
-            <button className="start-fresh-btn" onClick={handleStartFresh}>Start Fresh</button>
-          </div>
-        </div>
-      )}
-
       <div className="setup-header">
         <h2 className="page-title">Let's set up your session</h2>
         <p className="setup-subtitle">
@@ -84,7 +68,7 @@ const Setup = ({
           type="text"
           id="billTitle"
           value={billTitle}
-          onChange={(e) => setBillTitle(e.target.value)}
+          onChange={(e) => setBillTitle(sanitizeInput(e.target.value).slice(0, 100))}
           placeholder="e.g. Dinner at Chicken Republic"
           autoComplete="off"
         />
@@ -117,18 +101,22 @@ const Setup = ({
         </div>
 
         <div className="names-grid">
-          {people.map((name, index) => (
-            <div key={index} className="name-input-wrapper">
-              <input
-                type="text"
-                value={name}
-                onChange={(e) => handleNameChange(index, e.target.value)}
-                onFocus={handleFocus}
-                placeholder={`Person ${index + 1}`}
-                className="name-input"
-              />
-            </div>
-          ))}
+          {people.map((name, index) => {
+            const duplicate = isDuplicate(name, index);
+            return (
+              <div key={index} className="name-input-wrapper">
+                <input
+                  type="text"
+                  value={name}
+                  onChange={(e) => handleNameChange(index, e.target.value)}
+                  onFocus={handleFocus}
+                  placeholder={`Person ${index + 1}`}
+                  className={`name-input ${duplicate ? 'input-error' : ''}`}
+                />
+                {duplicate && <span className="input-error-hint">Duplicate name</span>}
+              </div>
+            );
+          })}
         </div>
       </div>
 
@@ -174,13 +162,18 @@ const Setup = ({
       </div>
 
       <div className="action-row">
-        <button 
-          className="btn-primary next-btn"
-          onClick={onNext}
-          disabled={people.length < 2 || people.some(p => p.trim() === '')}
-        >
-          Next: Add Items
-        </button>
+        <div className="action-row-content">
+          {hasDuplicates(people) && (
+            <span className="validation-error">Names must be unique</span>
+          )}
+          <button 
+            className="btn-primary next-btn"
+            onClick={onNext}
+            disabled={people.length < 2 || people.some(p => p.trim() === '') || hasDuplicates(people)}
+          >
+            Next: Add Items
+          </button>
+        </div>
       </div>
     </div>
   );

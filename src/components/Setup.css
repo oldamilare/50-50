@@ -61,7 +61,6 @@
   flex-direction: column;
 }
 
-/* Stepper styling */
 .people-section {
   background-color: var(--bg-card);
   padding: 1.5rem;
@@ -132,7 +131,6 @@
   text-align: center;
 }
 
-/* Dynamic Names Grid */
 .names-grid {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
@@ -143,7 +141,6 @@
   animation: slideDownFadeIn 0.2s ease forwards;
 }
 
-/* Extras Card */
 .extras-card {
   background-color: var(--bg-primary);
   padding: 1.5rem;
@@ -167,7 +164,6 @@
   gap: 1rem;
 }
 
-/* Actions */
 .action-row {
   margin-top: 1rem;
   display: flex;
@@ -182,24 +178,63 @@
   .extras-grid {
     grid-template-columns: 1fr;
   }
-  
   .next-btn {
     max-width: 100%;
   }
-  
   .names-grid {
     grid-template-columns: 1fr;
   }
-  
   .resume-banner {
     flex-direction: column;
     gap: 1rem;
     align-items: stretch;
     text-align: center;
   }
-  
   .resume-actions {
     display: flex;
     flex-direction: column;
+  }
+}
+
+.name-input.input-error {
+  border-color: var(--danger) !important;
+  background-color: var(--danger-light);
+}
+
+.name-input.input-error:focus {
+  border-color: var(--danger) !important;
+  box-shadow: 0 0 0 3px rgba(239, 68, 68, 0.12) !important;
+}
+
+.input-error-hint {
+  color: var(--danger);
+  font-size: 0.75rem;
+  font-weight: 500;
+  margin-top: 0.25rem;
+  display: block;
+  animation: slideDownFadeIn 0.2s ease forwards;
+}
+
+.action-row-content {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 0.5rem;
+  width: 100%;
+}
+
+.validation-error {
+  color: var(--danger);
+  font-size: 0.875rem;
+  font-weight: 500;
+  animation: slideDownFadeIn 0.2s ease forwards;
+}
+
+@media (max-width: 600px) {
+  .action-row-content {
+    align-items: stretch;
+  }
+  .validation-error {
+    text-align: center;
   }
 }

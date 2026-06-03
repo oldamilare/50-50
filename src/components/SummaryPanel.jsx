@@ -12,7 +12,6 @@ const SummaryPanel = ({ items, taxPercent, servicePercent, tipPercent }) => {
   );
   const total = Math.round((subtotal + totalExtras) * 100) / 100;
 
-
   return (
     <div className="summary-panel">
       <h3 className="card-title summary-title">Live Summary</h3>

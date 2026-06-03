@@ -15,13 +15,19 @@ const StepIndicator = ({ currentStep, onStepClick }) => {
           const isCompleted = step.id < currentStep;
           const isActive = step.id === currentStep;
           const isUpcoming = step.id > currentStep;
-          const isClickable = isCompleted; // Can only click back to completed steps
+          const isClickable = isCompleted;
 
           return (
             <React.Fragment key={step.id}>
               <div 
                 className={`step-item ${isCompleted ? 'completed' : ''} ${isActive ? 'active' : ''} ${isUpcoming ? 'upcoming' : ''} ${isClickable ? 'clickable' : ''}`}
                 onClick={() => isClickable && onStepClick(step.id)}
+                onKeyDown={(e) => {
+                  if (isClickable && (e.key === 'Enter' || e.key === ' ')) {
+                    e.preventDefault();
+                    onStepClick(step.id);
+                  }
+                }}
                 role={isClickable ? "button" : "presentation"}
                 tabIndex={isClickable ? 0 : -1}
               >

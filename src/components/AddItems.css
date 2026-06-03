@@ -6,7 +6,7 @@
 
 .items-main-col {
   flex: 1;
-  min-width: 0; /* Prevent flex overflow */
+  min-width: 0;
 }
 
 .summary-col {
@@ -18,7 +18,6 @@
   display: none;
 }
 
-/* Item Entry Form */
 .item-entry-form {
   background-color: var(--bg-card);
   padding: 1.5rem;
@@ -57,10 +56,9 @@
 }
 
 .price-input {
-  padding-left: 2rem !important; /* Make room for currency symbol */
+  padding-left: 2rem !important;
 }
 
-/* Toggle Switch */
 .split-controls {
   margin-bottom: 1.5rem;
   padding-bottom: 1.5rem;
@@ -132,7 +130,6 @@
   color: var(--text-secondary);
 }
 
-/* Person Pills */
 .person-pills {
   display: flex;
   flex-wrap: wrap;
@@ -161,7 +158,6 @@
   color: var(--accent);
 }
 
-/* Item List */
 .list-header {
   margin-bottom: 1rem;
 }
@@ -266,7 +262,6 @@
   color: var(--danger);
 }
 
-/* Empty State */
 .empty-state {
   display: flex;
   flex-direction: column;
@@ -304,7 +299,6 @@
   }
 }
 
-/* Actions */
 .items-action-row {
   margin-top: 2rem;
   display: flex;
@@ -316,20 +310,16 @@
   max-width: 200px;
 }
 
-/* Responsive */
 @media (max-width: 1024px) {
   .add-items-layout {
     flex-direction: column;
   }
-  
   .desktop-only {
     display: none;
   }
-  
   .mobile-only {
     display: block;
   }
-  
   .summary-mobile-wrapper {
     margin-top: 2rem;
   }
@@ -339,15 +329,12 @@
   .input-row {
     flex-direction: column;
   }
-  
   .items-action-row {
     flex-direction: column;
   }
-  
   .back-btn, .next-btn {
     max-width: 100%;
   }
-  
   .person-pills {
     justify-content: flex-start;
   }

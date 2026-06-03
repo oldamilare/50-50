@@ -8,6 +8,8 @@
   padding: 24px;
   text-align: center;
   animation: slideInUpFade 0.4s ease forwards;
+  position: relative;
+  overflow: hidden;
 }
 
 .welcome-content {
@@ -16,44 +18,32 @@
   display: flex;
   flex-direction: column;
   align-items: center;
+  position: relative;
+  z-index: 1;
 }
 
-/* Logo Image */
-.welcome-logo-wrapper {
+.welcome-illustration {
   margin-bottom: 1.5rem;
   width: 140px;
   height: 140px;
   border-radius: var(--radius-xl);
-  overflow: hidden;
-  border: none;
-  box-shadow: 0 8px 30px rgba(0, 0, 0, 0.15);
-  background-color: white;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
-
-.welcome-logo-img {
-  width: 100%;
-  height: 100%;
   object-fit: cover;
+  box-shadow: 0 8px 30px rgba(0, 0, 0, 0.15);
 }
 
-/* Typography */
 .welcome-title {
-  font-size: 2.5rem; /* 40px */
+  font-size: 2.5rem;
   font-weight: 700;
   color: var(--text-primary);
   margin-bottom: 0.5rem;
 }
 
 .welcome-tagline {
-  font-size: 1.125rem; /* 18px */
+  font-size: 1.125rem;
   color: var(--text-secondary);
   margin-bottom: 3rem;
 }
 
-/* Feature Pills */
 .feature-pills {
   display: flex;
   justify-content: center;
@@ -79,6 +69,9 @@
 
 .feature-icon {
   font-size: 1rem;
+  display: inline-flex;
+  align-items: center;
+  color: var(--accent);
 }
 
 .feature-label {
@@ -87,7 +80,6 @@
   font-weight: 500;
 }
 
-/* Resume Banner */
 .welcome-resume-banner {
   background-color: var(--accent-soft);
   border-left: 4px solid var(--accent);
@@ -145,7 +137,6 @@
   background-color: rgba(108, 99, 255, 0.1);
 }
 
-/* CTA */
 .welcome-cta-container {
   width: 100%;
   max-width: 320px;
@@ -163,20 +154,24 @@
   padding: 1rem 2rem;
 }
 
-.welcome-cta-hint {
-  font-size: 0.75rem;
-  color: var(--text-muted);
-}
-
-/* Footer */
 .welcome-footer {
   position: absolute;
   bottom: 24px;
   font-size: 0.75rem;
   color: var(--text-muted);
+  z-index: 1;
 }
 
-/* Animations */
+.footer-link {
+  color: inherit;
+  text-decoration: none;
+  transition: text-decoration 0.2s ease;
+}
+
+.footer-link:hover {
+  text-decoration: underline;
+}
+
 @keyframes slideInUpFade {
   from {
     opacity: 0;
@@ -205,7 +200,7 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .welcome-container, .feature-pill, .welcome-cta-container {
+  .welcome-container, .feature-pill, .welcome-cta-container, .orb-1, .orb-2, .orb-3 {
     animation: none !important;
     opacity: 1 !important;
   }
@@ -223,5 +218,75 @@
   }
   .welcome-resume-actions {
     justify-content: flex-end;
+  }
+}
+
+.welcome-bg-orbs {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  z-index: 0;
+  pointer-events: none;
+}
+
+.orb {
+  position: absolute;
+  border-radius: 50%;
+  filter: blur(80px);
+  opacity: 0.08;
+  background-color: var(--accent);
+}
+
+.orb-1 {
+  width: 300px;
+  height: 300px;
+  top: -10%;
+  left: -10%;
+  animation: floatOrb1 20s infinite alternate ease-in-out;
+}
+
+.orb-2 {
+  width: 400px;
+  height: 400px;
+  bottom: -10%;
+  right: -10%;
+  animation: floatOrb2 25s infinite alternate ease-in-out;
+}
+
+.orb-3 {
+  width: 250px;
+  height: 250px;
+  top: 40%;
+  left: 60%;
+  animation: floatOrb3 18s infinite alternate ease-in-out;
+}
+
+@keyframes floatOrb1 {
+  0% {
+    transform: translate(0, 0) scale(1);
+  }
+  100% {
+    transform: translate(80px, 50px) scale(1.2);
+  }
+}
+
+@keyframes floatOrb2 {
+  0% {
+    transform: translate(0, 0) scale(1);
+  }
+  100% {
+    transform: translate(-100px, -60px) scale(0.9);
+  }
+}
+
+@keyframes floatOrb3 {
+  0% {
+    transform: translate(0, 0) scale(1);
+  }
+  100% {
+    transform: translate(-50px, 80px) scale(1.1);
   }
 }
