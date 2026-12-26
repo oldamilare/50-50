@@ -1,260 +1,149 @@
-import React, { useState, useEffect } from 'react';
+import { useEffect, useState } from 'react';
+import { ArrowLeft } from 'lucide-react';
 import Welcome from './components/Welcome';
 import StepIndicator from './components/StepIndicator';
-import Setup from './components/Setup';
-import AddItems from './components/AddItems';
-import Breakdown from './components/Breakdown';
-import { safeParseJSON } from './utils/calculations';
+import BillStep from './components/BillStep';
+import SplitStep from './components/SplitStep';
+import ResultStep from './components/ResultStep';
+import Intro from './components/Intro';
+import Modal from './components/Modal';
+import { useScan } from './hooks/useScan';
+import { useScreen } from './hooks/useScreen';
+import { emptyBill, furthestStep, introSeen, loadAccounts, loadBill, markIntroSeen, newItem, saveAccounts, saveBill } from './utils/bill';
+import { emptyExtras, EXTRA_KEYS } from './utils/calculations';
 import './App.css';
 
+const priceText = (n) => n.toLocaleString('en-NG', { maximumFractionDigits: 2 });
+
+const addReceipt = (bill, receipt, replace) => {
+  const scanned = receipt.items.map((item) => newItem({ ...item, price: item.price > 0 ? priceText(item.price) : '' }));
+  const extras = replace ? emptyExtras() : { ...bill.extras };
+  EXTRA_KEYS.forEach((key) => {
+    if (receipt.extras[key] && !extras[key].value) extras[key] = receipt.extras[key];
+  });
+  return {
+    ...bill,
+    title: (replace ? '' : bill.title) || receipt.title,
+    items: replace ? scanned : [...bill.items, ...scanned],
+    extras,
+    printedTotal: receipt.total ?? (replace ? null : bill.printedTotal),
+    payerId: replace ? null : bill.payerId,
+  };
+};
+
 function App() {
-  const [currentStep, setCurrentStep] = useState(0);
-  const [showLogoConfirmModal, setShowLogoConfirmModal] = useState(false);
-  
-  const [billTitle, setBillTitle] = useState(() => {
-    try {
-      const saved = localStorage.getItem('ff_billTitle');
-      if (saved && saved.length <= 100) return saved;
-      if (saved) throw new Error();
-      return '';
-    } catch (e) {
-      Object.keys(localStorage).filter(k => k.startsWith('ff_')).forEach(k => localStorage.removeItem(k));
-      return '';
-    }
-  });
-  
-  const [people, setPeople] = useState(() => {
-    return safeParseJSON(
-      'ff_people',
-      ['Person 1', 'Person 2'],
-      (val) => Array.isArray(val) && val.length >= 2 && val.every(p => typeof p === 'string' && p.length <= 30)
-    );
-  });
-  
-  const [items, setItems] = useState(() => {
-    return safeParseJSON(
-      'ff_items',
-      [],
-      (val) => Array.isArray(val) && val.every(i => i && typeof i === 'object' && typeof i.name === 'string' && i.name.length <= 60 && typeof i.price === 'number' && i.price <= 9999999 && Array.isArray(i.assignedTo))
-    );
-  });
+  const [bill, setBill] = useState(loadBill);
+  const [accounts, setAccounts] = useState(loadAccounts);
+  const [step, showStep] = useScreen(furthestStep(bill));
+  const [showIntro, setShowIntro] = useState(() => !introSeen());
+  const [confirmReset, setConfirmReset] = useState(false);
+  const [incoming, setIncoming] = useState(null);
 
-  const updatePeopleAndCleanItems = (newPeople) => {
-    if (newPeople.length < people.length) {
-      const removedPerson = people[people.length - 1];
-      setItems(prev => prev.map(item => ({
-        ...item,
-        assignedTo: item.assignedTo.filter(name => name !== removedPerson)
-      })));
-    } else if (newPeople.length === people.length) {
-      let renamedFrom = null;
-      let renamedTo = null;
-      for (let i = 0; i < people.length; i++) {
-        if (people[i] !== newPeople[i]) {
-          renamedFrom = people[i];
-          renamedTo = newPeople[i];
-          break;
-        }
-      }
-      if (renamedFrom && renamedTo) {
-        setItems(prevItems => 
-          prevItems.map(item => ({
-            ...item,
-            assignedTo: item.assignedTo.map(name => name === renamedFrom ? renamedTo : name)
-          }))
-        );
-      }
-    }
-    setPeople(newPeople);
-  };
-  
-  const [taxPercent, setTaxPercent] = useState(() => {
-    try {
-      const saved = localStorage.getItem('ff_taxPercent');
-      if (saved && !isNaN(parseFloat(saved)) && parseFloat(saved) >= 0 && parseFloat(saved) <= 100) return saved;
-      if (saved) throw new Error();
-      return '0';
-    } catch (e) {
-      Object.keys(localStorage).filter(k => k.startsWith('ff_')).forEach(k => localStorage.removeItem(k));
-      return '0';
-    }
-  });
-  
-  const [servicePercent, setServicePercent] = useState(() => {
-    try {
-      const saved = localStorage.getItem('ff_servicePercent');
-      if (saved && !isNaN(parseFloat(saved)) && parseFloat(saved) >= 0 && parseFloat(saved) <= 100) return saved;
-      if (saved) throw new Error();
-      return '0';
-    } catch (e) {
-      Object.keys(localStorage).filter(k => k.startsWith('ff_')).forEach(k => localStorage.removeItem(k));
-      return '0';
-    }
-  });
-  
-  const [tipPercent, setTipPercent] = useState(() => {
-    try {
-      const saved = localStorage.getItem('ff_tipPercent');
-      if (saved && !isNaN(parseFloat(saved)) && parseFloat(saved) >= 0 && parseFloat(saved) <= 100) return saved;
-      if (saved) throw new Error();
-      return '0';
-    } catch (e) {
-      Object.keys(localStorage).filter(k => k.startsWith('ff_')).forEach(k => localStorage.removeItem(k));
-      return '0';
-    }
-  });
+  useEffect(() => saveBill(bill), [bill]);
+  useEffect(() => saveAccounts(accounts), [accounts]);
 
-  useEffect(() => {
-    document.title = '50-50 | Receipt Splitter';
-  }, []);
+  const update = (patch) => setBill((prev) => ({ ...prev, ...(typeof patch === 'function' ? patch(prev) : patch) }));
 
-  useEffect(() => {
-    if (currentStep > 0) {
-      localStorage.setItem('ff_currentStep', currentStep);
-    }
-    localStorage.setItem('ff_billTitle', billTitle);
-    localStorage.setItem('ff_people', JSON.stringify(people));
-    localStorage.setItem('ff_items', JSON.stringify(items));
-    localStorage.setItem('ff_taxPercent', taxPercent);
-    localStorage.setItem('ff_servicePercent', servicePercent);
-    localStorage.setItem('ff_tipPercent', tipPercent);
-  }, [currentStep, billTitle, people, items, taxPercent, servicePercent, tipPercent]);
-
-  const handleNext = () => {
-    setCurrentStep(prev => Math.min(prev + 1, 3));
-    window.scrollTo(0, 0);
+  // The bill remembers the last step, so "Continue" can return to it.
+  const goTo = (next) => {
+    if (next > 0) update({ step: next });
+    showStep(next);
   };
 
-  const handleBack = () => {
-    setCurrentStep(prev => Math.max(prev - 1, 1));
-    window.scrollTo(0, 0);
+  const closeIntro = () => {
+    markIntroSeen();
+    setShowIntro(false);
   };
 
-  const handleStepClick = (step) => {
-    setCurrentStep(step);
-    window.scrollTo(0, 0);
+  const receive = (receipt) => {
+    if (bill.items.length > 0) setIncoming(receipt);
+    else setBill((prev) => addReceipt(prev, receipt, true));
   };
 
-  const handleStartOver = () => {
-    Object.keys(localStorage)
-      .filter(key => key.startsWith('ff_'))
-      .forEach(key => localStorage.removeItem(key));
-    setCurrentStep(0);
-    setBillTitle('');
-    setPeople(['Person 1', 'Person 2']);
-    setItems([]);
-    setTaxPercent('0');
-    setServicePercent('0');
-    setTipPercent('0');
-    window.scrollTo(0, 0);
+  const scan = useScan(receive);
+
+  const startScan = (file) => {
+    goTo(1);
+    scan.start(file);
   };
 
-  const handleLogoClick = () => {
-    if (currentStep === 0) return;
-    setShowLogoConfirmModal(true);
+  const reset = () => {
+    scan.clear();
+    setBill(emptyBill());
+    setConfirmReset(false);
+    showStep(0);
   };
 
-  const handleResume = () => {
-    try {
-      const savedStep = parseInt(localStorage.getItem('ff_currentStep'), 10);
-      setCurrentStep(!isNaN(savedStep) && savedStep > 0 && savedStep <= 3 ? savedStep : 1);
-    } catch (e) {
-      setCurrentStep(1);
-    }
-    window.scrollTo(0, 0);
+  const finishIncoming = (replace) => {
+    setBill((prev) => addReceipt(prev, incoming, replace));
+    setIncoming(null);
   };
 
   return (
     <div className="app-container">
       <header className="app-header">
-        <div 
-          className="logo" 
-          onClick={handleLogoClick}
-          role="button"
-          tabIndex={0}
-          onKeyDown={(e) => {
-            if (e.key === 'Enter' || e.key === ' ') {
-              e.preventDefault();
-              handleLogoClick();
-            }
-          }}
-        >
-          <img src="/Image2.png" alt="Logo" className="header-logo" />
-          50-50
+        <div className="header-left">
+          {step > 0 && (
+            <button type="button" className="icon-button" onClick={() => goTo(step - 1)} aria-label="Go back"><ArrowLeft size={22} /></button>
+          )}
+          <button type="button" className="logo" onClick={() => goTo(0)} aria-label="50-50 home">
+            <img src="/logo.png" alt="" className="header-logo" />
+            50-50
+          </button>
         </div>
+        {step === 0 && <button type="button" className="header-reset" onClick={() => setShowIntro(true)}>How it works</button>}
+        {step > 0 && bill.items.length > 0 && (
+          <button type="button" className="header-reset" onClick={() => setConfirmReset(true)}>New bill</button>
+        )}
       </header>
 
-      <main className="main-content">
-        {currentStep > 0 && <StepIndicator currentStep={currentStep} onStepClick={handleStepClick} />}
-
-        <div className="step-content">
-          {currentStep === 0 && (
-            <Welcome 
-              onStart={() => setCurrentStep(1)} 
-              onResume={handleResume} 
-              onStartFresh={handleStartOver}
+      {step === 0 ? (
+        <Welcome
+          bill={bill}
+          onPhoto={startScan}
+          onType={() => goTo(1)}
+          onResume={() => goTo(Math.min(bill.step, furthestStep(bill)))}
+          onHowTo={() => setShowIntro(true)}
+          onStartFresh={() => setConfirmReset(true)}
+        />
+      ) : (
+        <main className="main-content">
+          <StepIndicator currentStep={step} onStepClick={goTo} />
+          {step === 1 && <BillStep bill={bill} update={update} scan={scan} onReceipt={receive} onBack={() => goTo(0)} onNext={() => goTo(2)} />}
+          {step === 2 && <SplitStep bill={bill} update={update} onBack={() => goTo(1)} onNext={() => goTo(3)} />}
+          {step === 3 && (
+            <ResultStep
+              bill={bill}
+              update={update}
+              accounts={accounts}
+              setAccounts={setAccounts}
+              onBack={() => goTo(2)}
+              onReset={() => setConfirmReset(true)}
             />
           )}
+        </main>
+      )}
 
-          {currentStep === 1 && (
-            <Setup 
-              billTitle={billTitle}
-              setBillTitle={setBillTitle}
-              people={people}
-              setPeople={updatePeopleAndCleanItems}
-              taxPercent={taxPercent}
-              setTaxPercent={setTaxPercent}
-              servicePercent={servicePercent}
-              setServicePercent={setServicePercent}
-              tipPercent={tipPercent}
-              setTipPercent={setTipPercent}
-              onNext={handleNext}
-            />
-          )}
+      {showIntro && <Intro onClose={closeIntro} />}
 
-          {currentStep === 2 && (
-            <AddItems 
-              people={people}
-              items={items}
-              setItems={setItems}
-              billTitle={billTitle}
-              taxPercent={parseFloat(taxPercent) || 0}
-              servicePercent={parseFloat(servicePercent) || 0}
-              tipPercent={parseFloat(tipPercent) || 0}
-              onNext={handleNext}
-              onBack={handleBack}
-            />
-          )}
-
-          {currentStep === 3 && (
-            <Breakdown 
-              billTitle={billTitle}
-              people={people}
-              items={items}
-              taxPercent={parseFloat(taxPercent) || 0}
-              servicePercent={parseFloat(servicePercent) || 0}
-              tipPercent={parseFloat(tipPercent) || 0}
-              onStartOver={handleStartOver}
-              onBack={() => setCurrentStep(2)}
-            />
-          )}
-        </div>
-      </main>
-
-      {showLogoConfirmModal && (
-        <div className="custom-modal-overlay">
-          <div className="custom-modal">
-            <h3 className="modal-title">Are you sure?</h3>
-            <p className="modal-desc">All entered bill details and calculations will be permanently lost.</p>
-            <div className="modal-actions">
-              <button className="btn-outline modal-cancel" onClick={() => setShowLogoConfirmModal(false)}>Cancel</button>
-              <button className="btn-primary modal-confirm" onClick={() => {
-                setShowLogoConfirmModal(false);
-                handleStartOver();
-              }}>Start Over</button>
-            </div>
+      {confirmReset && (
+        <Modal title="Start a new bill?" onClose={() => setConfirmReset(false)}>
+          <p className="modal-desc">This clears the current items, people and amounts. Saved bank details are kept.</p>
+          <div className="modal-actions">
+            <button type="button" className="btn-outline" onClick={() => setConfirmReset(false)}>Keep this bill</button>
+            <button type="button" className="btn-danger" onClick={reset}>Start new bill</button>
           </div>
-        </div>
+        </Modal>
+      )}
+
+      {incoming && (
+        <Modal title={`Found ${incoming.items.length} item${incoming.items.length === 1 ? '' : 's'}`} onClose={() => setIncoming(null)}>
+          <p className="modal-desc">You already have {bill.items.length} on this bill. Add these to them, or replace them?</p>
+          <div className="modal-actions">
+            <button type="button" className="btn-outline" onClick={() => finishIncoming(true)}>Replace</button>
+            <button type="button" className="btn-primary" onClick={() => finishIncoming(false)}>Add to bill</button>
+          </div>
+        </Modal>
       )}
     </div>
   );

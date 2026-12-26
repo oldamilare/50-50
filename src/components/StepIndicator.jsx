@@ -2,9 +2,9 @@ import React from 'react';
 import './StepIndicator.css';
 
 const steps = [
-  { id: 1, label: 'Setup' },
-  { id: 2, label: 'Add Items' },
-  { id: 3, label: 'Breakdown' }
+  { id: 1, label: 'Bill' },
+  { id: 2, label: 'Who had what' },
+  { id: 3, label: 'Result' }
 ];
 
 const StepIndicator = ({ currentStep, onStepClick }) => {
